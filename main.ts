@@ -600,15 +600,66 @@ function mine(p: Page, x: number, y: number, w: number, h: number) {
   p.fill(x, y + h * 0.965, w, 1, [40, 34, 28], 0.55);
 }
 
+function flood(p: Page, x: number, y: number, w: number, h: number) {
+  p.fill(x, y, w, h, [247, 240, 226], 1);
+  halftone(p, x, y, w, h * 0.45, [190, 110, 78], (u, v) => 0.22 * (1 - v), 7, 0.55);
+  // houses on the ridge
+  for (let i = 0; i < 3; i++) {
+    const hx = x + w * (0.04 + i * 0.20), hw = w * 0.13, hh = h * (0.18 + (i % 2) * 0.05);
+    const base = y + h * 0.44;
+    p.fill(hx, base - hh, hw, hh, [247, 240, 226], 1);
+    p.fill(hx, base - hh, hw, 1.5, [30, 27, 23], 0.85);
+    p.fill(hx, base - hh, 1.5, hh, [30, 27, 23], 0.85);
+    p.fill(hx + hw - 1.5, base - hh, 1.5, hh, [30, 27, 23], 0.85);
+    fillPoly(p, [[hx - 1, base - hh], [hx + hw / 2, base - hh - h * 0.06], [hx + hw + 1, base - hh]], RED, 0.92);
+    p.fill(hx + hw * 0.34, base - hh * 0.55, hw * 0.22, hh * 0.22, [30, 27, 23], 0.6);
+  }
+  p.fill(x, y + h * 0.44, w, 1.5, [30, 27, 23], 0.75);
+  // water: printed with wave lines, not a slab
+  for (let i = 0; i < 8; i++) {
+    const ly = y + h * (0.50 + i * 0.055);
+    p.fill(x + w * (0.03 + (i % 2) * 0.08), ly, w * (0.42 + (i % 3) * 0.14), 1, [40, 52, 58], 0.55);
+    p.fill(x + w * (0.58 - (i % 2) * 0.05), ly + 1, w * (0.24 + (i % 2) * 0.10), 1, [40, 52, 58], 0.45);
+  }
+  // a car being swept along, tilted
+  const cx = x + w * 0.56, cy = y + h * 0.70;
+  fillPoly(p, [[cx, cy], [cx + w * 0.24, cy - h * 0.03], [cx + w * 0.24, cy + h * 0.065], [cx, cy + h * 0.075]], [22, 20, 18], 0.97);
+  fillPoly(p, [[cx + w * 0.06, cy - h * 0.01], [cx + w * 0.11, cy - h * 0.07], [cx + w * 0.18, cy - h * 0.07], [cx + w * 0.21, cy - h * 0.02]], [22, 20, 18], 0.97);
+  circle(p, cx + w * 0.05, cy + h * 0.085, h * 0.030, [22, 20, 18], 0.97);
+  circle(p, cx + w * 0.19, cy + h * 0.085, h * 0.030, [22, 20, 18], 0.97);
+  for (let i = 0; i < 4; i++) p.fill(cx - w * 0.06 + i * w * 0.05, cy + h * 0.11, w * 0.14, 1, [247, 240, 226], 0.7);
+}
+
+function justice(p: Page, x: number, y: number, w: number, h: number) {
+  p.fill(x, y, w, h, [247, 240, 226], 1);
+  halftone(p, x, y, w, h * 0.42, [120, 100, 82], (u, v) => 0.15 * (1 - v), 7, 0.5);
+  // cell bars, left
+  for (let i = 0; i < 4; i++) p.fill(x + w * (0.05 + i * 0.06), y + h * 0.16, 2, h * 0.50, [30, 27, 23], 0.9);
+  p.fill(x + w * 0.04, y + h * 0.16, w * 0.22, 2, [30, 27, 23], 0.9);
+  p.fill(x + w * 0.04, y + h * 0.66, w * 0.22, 2, [30, 27, 23], 0.9);
+  // scales, right
+  const cx = x + w * 0.68, top = y + h * 0.20, base = y + h * 0.80;
+  p.fill(cx - 2, top, 4, base - top, [22, 20, 18], 0.97);
+  p.fill(cx - w * 0.15, base - 3, w * 0.30, 3, [22, 20, 18], 0.97);
+  p.fill(cx - w * 0.17, top, w * 0.34, 3.5, [22, 20, 18], 0.97);
+  circle(p, cx, top, w * 0.022, RED, 0.9);
+  for (const side of [-1, 1]) {
+    const px = cx + side * w * 0.17, py = top + 2;
+    strokePoly(p, [[px, py], [px - w * 0.065, py + h * 0.15], [px + w * 0.065, py + h * 0.15]], 1.2, [22, 20, 18], 0.85, true);
+    fillPoly(p, [[px - w * 0.075, py + h * 0.15], [px + w * 0.075, py + h * 0.15], [px + w * 0.045, py + h * 0.22], [px - w * 0.045, py + h * 0.22]], [22, 20, 18], 0.9);
+  }
+  p.fill(x + w * 0.05, y + h * 0.88, w * 0.55, 2, [30, 27, 23], 0.5);
+}
+
 function ballot(p: Page, x: number, y: number, w: number, h: number) {
   p.fill(x, y, w, h, [246, 238, 224], 1);
   halftone(p, x, y, w, h * 0.34, [180, 92, 66], (u, v) => 0.24 * (1 - v), 7, 0.6);
   p.fill(x, y + h * 0.34, w, h * 0.03, RED, 0.75);
   // queue
   const bases = [0.86, 0.86, 0.86, 0.86];
-  const hs = [0.34, 0.30, 0.38, 0.33];
-  const xs = [0.09, 0.20, 0.32, 0.44];
-  for (let i = 0; i < 4; i++) figure(p, x + w * xs[i], y + h * bases[i], h * hs[i], [32, 28, 25], i === 2);
+  const hs = [0.32, 0.27, 0.36, 0.30];
+  const xs = [0.07, 0.17, 0.28, 0.39];
+  for (let i = 0; i < 4; i++) figure(p, x + w * xs[i], y + h * bases[i], h * hs[i], [38, 34, 30], i === 2);
   p.fill(x, y + h * 0.86, w * 0.56, 2, [32, 28, 25], 0.6);
   // ballot box
   const bx = x + w * 0.60, by = y + h * 0.30, bw = w * 0.30, bh = h * 0.48;
@@ -628,111 +679,73 @@ function ballot(p: Page, x: number, y: number, w: number, h: number) {
 }
 
 function tunnel(p: Page, x: number, y: number, w: number, h: number) {
-  // the hillside, cut by a lit tunnel mouth
   p.fill(x, y, w, h, [247, 240, 226], 1);
-  fillPoly(p, [[x, y + h], [x, y + h * 0.30], [x + w * 0.18, y + h * 0.18], [x + w * 0.38, y + h * 0.30], [x + w * 0.55, y + h * 0.16], [x + w * 0.78, y + h * 0.26], [x + w, y + h * 0.14], [x + w, y + h]], [32, 29, 26], 0.93);
-  const cx = x + w * 0.44, base = y + h * 0.80, rw = w * 0.17;
-  // mouth
-  fillPoly(p, [[cx - rw, base], [cx - rw, base - h * 0.34], [cx + rw, base - h * 0.34], [cx + rw, base]], [247, 240, 226], 1);
-  circle(p, cx, base - h * 0.34, rw, [247, 240, 226], 1);
-  p.fill(cx - rw - 6, base - h * 0.34, rw * 2 + 12, 3, [247, 240, 226], 0.9);
-  // inside
-  const ir = rw * 0.86;
-  fillPoly(p, [[cx - ir, base], [cx - ir, base - h * 0.34], [cx + ir, base - h * 0.34], [cx + ir, base]], [22, 20, 18], 0.97);
-  circle(p, cx, base - h * 0.34, ir, [22, 20, 18], 0.97);
-  // flames
+  halftone(p, x, y, w, h, [120, 100, 82], (u, v) => 0.13 * (0.7 + 0.3 * (1 - v)), 7, 0.5);
+  // low ridge behind
+  fillPoly(p, [[x, y + h * 0.50], [x + w * 0.20, y + h * 0.34], [x + w * 0.44, y + h * 0.46], [x + w * 0.68, y + h * 0.32], [x + w, y + h * 0.44], [x + w, y + h * 0.52], [x, y + h * 0.56]], [96, 88, 76], 0.35);
+  const cx = x + w * 0.48, groundY = y + h * 0.70;
+  const R = Math.min(w * 0.28, h * 0.44);
+  // portal ring
+  fillPoly(p, [[cx - R, groundY], [cx - R, groundY - R], [cx - R * 0.001, groundY - R], [cx + R, groundY - R], [cx + R, groundY]], [22, 20, 18], 0.0);
+  circleSemi(p, cx, groundY, R, [22, 20, 18], 0.95, true);
+  circleSemi(p, cx, groundY, R - 13, [247, 240, 226], 1, true);
+  // interior: fire and smoke
+  circleSemi(p, cx, groundY, R - 13, [247, 240, 226], 1, true);
+  p.fill(cx - (R - 13), groundY - 2, (R - 13) * 2, 3, [22, 20, 18], 0.85);
   for (let i = 0; i < 4; i++) {
-    const fx = cx - ir * 0.6 + i * ir * 0.4;
-    fillPoly(p, [[fx - 9, base], [fx - 2, base - h * 0.16], [fx + 4, base - h * 0.09], [fx + 10, base]], RED, 0.95);
-    fillPoly(p, [[fx - 4, base], [fx, base - h * 0.10], [fx + 4, base]], [242, 196, 140], 0.9);
+    const fx = cx - (R - 22) * 0.6 + i * (R - 22) * 0.4;
+    fillPoly(p, [[fx - 10, groundY - 3], [fx - 2, groundY - h * 0.26], [fx + 5, groundY - h * 0.14], [fx + 12, groundY - 3]], RED, 0.95);
+    fillPoly(p, [[fx - 4, groundY - 3], [fx, groundY - h * 0.16], [fx + 4, groundY - 3]], [244, 202, 148], 0.92);
   }
-  // smoke rolling out
-  for (let i = 0; i < 10; i++) {
-    circle(p, cx + Math.sin(i * 1.7) * w * 0.05, base - h * 0.30 - i * h * 0.045, h * 0.05 + i * 2.2, [120, 111, 98], 0.20);
-  }
-  // road and barrier
-  p.fill(cx - rw - 10, base, rw * 2 + 20, h * 0.04, [247, 240, 226], 0.95);
-  for (let i = 0; i < 8; i++) p.fill(cx - rw + i * (rw * 2 / 8), base + h * 0.04, rw * 2 / 16, h * 0.02, RED, 0.8);
-  // warning beacon
-  circle(p, x + w * 0.86, y + h * 0.14, 6, RED, 0.95);
+  // smoke rolling out of the mouth
+  for (let i = 0; i < 8; i++) circle(p, cx + Math.sin(i * 1.7) * w * 0.05, groundY - R - h * 0.04 - i * h * 0.05, h * 0.045 + i * 1.7, [120, 111, 98], 0.20);
+  // road, barrier and beacon
+  p.fill(x, groundY, w, 2, [22, 20, 18], 0.75);
+  for (let i = 0; i < 10; i++) p.fill(x + i * (w / 10), groundY + h * 0.05, w / 20, h * 0.018, RED, 0.8);
+  p.fill(x, groundY + h * 0.078, w, 1, [22, 20, 18], 0.5);
+  circle(p, x + w * 0.90, y + h * 0.10, 5, RED, 0.95);
 }
 
-function flood(p: Page, x: number, y: number, w: number, h: number) {
-  p.fill(x, y, w, h, [246, 238, 224], 1);
-  halftone(p, x, y, w, h * 0.58, [120, 100, 82], (u, v) => 0.20 * (1 - v), 7, 0.6);
-  // rain
-  for (let i = 0; i < 26; i++) {
-    const rx = x + (i * 37) % w, ry = y + (i * 23) % (h * 0.55);
-    strokePoly(p, [[rx, ry], [rx - 5, ry + 16]], 1, [70, 62, 52], 0.45);
-  }
-  // houses
-  for (let i = 0; i < 3; i++) {
-    const hx = x + w * (0.05 + i * 0.20), hw = w * 0.15, hh = h * (0.22 + (i % 2) * 0.05);
-    p.fill(hx, y + h * 0.52 - hh, hw, hh, [240, 232, 216], 1);
-    p.fill(hx, y + h * 0.52 - hh, hw, 2, [30, 27, 23], 0.8);
-    p.fill(hx, y + h * 0.52, hw, 2, [30, 27, 23], 0.8);
-    fillPoly(p, [[hx - 4, y + h * 0.52 - hh], [hx + hw / 2, y + h * 0.52 - hh - h * 0.07], [hx + hw + 4, y + h * 0.52 - hh]], RED, 0.9);
-    p.fill(hx + hw * 0.4, y + h * 0.52 - hh * 0.55, hw * 0.2, hh * 0.25, [30, 27, 23], 0.55);
-  }
-  // water
-  p.fill(x, y + h * 0.52, w, h * 0.48, [40, 52, 58], 0.92);
-  for (let i = 0; i < 6; i++) {
-    p.fill(x + w * 0.04, y + h * (0.58 + i * 0.065), w * (0.5 + (i % 3) * 0.14), 1, [240, 232, 216], 0.35);
-  }
-  // car being swept along
-  const cx = x + w * 0.52, cy = y + h * 0.68;
-  p.fill(cx, cy, w * 0.26, h * 0.10, [22, 20, 18], 0.96);
-  fillPoly(p, [[cx + w * 0.06, cy], [cx + w * 0.12, cy - h * 0.07], [cx + w * 0.20, cy - h * 0.07], [cx + w * 0.24, cy]], [22, 20, 18], 0.96);
-  p.fill(cx + w * 0.09, cy - h * 0.055, w * 0.04, h * 0.035, [240, 232, 216], 0.55);
-  p.fill(cx + w * 0.15, cy - h * 0.055, w * 0.04, h * 0.035, [240, 232, 216], 0.55);
-  circle(p, cx + w * 0.05, cy + h * 0.10, h * 0.035, [22, 20, 18], 0.96);
-  circle(p, cx + w * 0.20, cy + h * 0.10, h * 0.035, [22, 20, 18], 0.96);
-  // debris lines
-  p.fill(cx - w * 0.10, cy + h * 0.13, w * 0.52, 1, [240, 232, 216], 0.3);
-}
-
-function justice(p: Page, x: number, y: number, w: number, h: number) {
-  p.fill(x, y, w, h, [246, 238, 224], 1);
-  halftone(p, x, y, w, h, [120, 100, 82], (u, v) => 0.12, 7, 0.5);
-  // cell bars
-  for (let i = 0; i < 5; i++) p.fill(x + w * (0.04 + i * 0.055), y + h * 0.10, w * 0.012, h * 0.74, [30, 27, 23], 0.85);
-  p.fill(x + w * 0.03, y + h * 0.10, w * 0.30, h * 0.012, [30, 27, 23], 0.85);
-  p.fill(x + w * 0.03, y + h * 0.83, w * 0.30, h * 0.012, [30, 27, 23], 0.85);
-  // scales of justice
-  const cx = x + w * 0.68, top = y + h * 0.18, base = y + h * 0.86;
-  p.fill(cx - 2, top, 4, base - top, [22, 20, 18], 0.96);
-  p.fill(cx - w * 0.16, base - h * 0.02, w * 0.32, h * 0.022, [22, 20, 18], 0.96);
-  p.fill(cx - w * 0.15, top, w * 0.30, 4, [22, 20, 18], 0.96);
-  circle(p, cx, top, w * 0.018, RED, 0.9);
-  for (const side of [-1, 1]) {
-    const px = cx + side * w * 0.15, py = top + h * 0.02;
-    strokePoly(p, [[px, py], [px - w * 0.06, py + h * 0.16], [px + w * 0.06, py + h * 0.16]], 1.4, [22, 20, 18], 0.9, true);
-    fillPoly(p, [[px - w * 0.07, py + h * 0.16], [px + w * 0.07, py + h * 0.16], [px + w * 0.04, py + h * 0.22], [px - w * 0.04, py + h * 0.22]], [22, 20, 18], 0.9);
+function circleSemi(p: Page, cx: number, cy: number, r: number, c: RGB, alpha = 1, up = true) {
+  const x0 = Math.max(0, Math.floor(cx - r - 1)), x1 = Math.min(W - 1, Math.ceil(cx + r + 1));
+  const y0 = Math.max(0, Math.floor(cy - (up ? r : 0) - 1)), y1 = Math.min(H - 1, Math.ceil(cy + (up ? 1 : r) + 1));
+  const SS = 4;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      let hit = 0;
+      for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) {
+        const dx = x + (sx + 0.5) / SS - cx, dy = y + (sy + 0.5) / SS - cy;
+        if (up ? dy > 0 : dy < 0) continue;
+        if (dx * dx + dy * dy <= r * r) hit++;
+      }
+      if (hit) p.blend(x, y, c, (hit / (SS * SS)) * alpha);
+    }
   }
 }
 
 function chip(p: Page, x: number, y: number, w: number, h: number) {
-  p.fill(x, y, w, h, [246, 239, 225], 1);
-  halftone(p, x, y, w, h, [110, 100, 84], (u, v) => 0.14, 7, 0.5);
-  const cx = x + w * 0.50, cy = y + h * 0.64, s = h * 0.24;
-  // board
-  p.fill(cx - s * 2.6, cy - s * 0.9, s * 5.2, s * 2.1, [36, 42, 38], 0.90);
-  for (let i = 0; i < 10; i++) {
-    p.fill(cx - s * 2.3 + i * s * 0.5, cy - s * 0.7, 2, s * 1.7, [226, 216, 198], 0.22);
-  }
-  // die and pins
-  p.fill(cx - s * 0.95, cy - s * 0.45, s * 1.9, s * 1.35, [20, 20, 18], 0.98);
-  drawText(p, 'GPU', cx, cy + s * 0.38, { face: 'sansBold', size: s * 0.55, color: [238, 229, 212], align: 'center', tracking: 1 });
-  for (let i = 0; i < 7; i++) p.fill(cx - s * 0.8 + i * s * 0.28, cy + s * 0.9, s * 0.1, s * 0.22, [226, 216, 198], 0.7);
-  // heat marks
+  p.fill(x, y, w, h, [247, 240, 226], 1);
+  halftone(p, x, y, w, h * 0.45, [110, 100, 84], (u, v) => 0.16 * (1 - v), 7, 0.5);
+  const cx = x + w * 0.52, cy = y + h * 0.60, s = h * 0.20;
+  // board outline
+  p.fill(cx - s * 2.4, cy - s * 1.2, s * 4.8, s * 2.4, [36, 42, 38], 0.16);
+  p.fill(cx - s * 2.4, cy - s * 1.2, s * 4.8, 1.5, [36, 42, 38], 0.55);
+  p.fill(cx - s * 2.4, cy + s * 1.2 - 1.5, s * 4.8, 1.5, [36, 42, 38], 0.55);
+  p.fill(cx - s * 2.4, cy - s * 1.2, 1.5, s * 2.4, [36, 42, 38], 0.55);
+  p.fill(cx + s * 2.4 - 1.5, cy - s * 1.2, 1.5, s * 2.4, [36, 42, 38], 0.55);
+  // traces
+  for (let i = 0; i < 8; i++) p.fill(cx - s * 2.1 + i * s * 0.6, cy - s * 0.9, 1, s * 1.8, [36, 42, 38], 0.18);
+  // die
+  p.fill(cx - s * 0.9, cy - s * 0.5, s * 1.8, s * 1.0, [24, 22, 19], 0.97);
+  p.fill(cx - s * 0.28, cy - s * 0.20, s * 0.56, s * 0.40, RED, 0.85);
+  for (let i = 0; i < 7; i++) p.fill(cx - s * 0.75 + i * s * 0.26, cy + s * 0.5, s * 0.09, s * 0.2, [36, 42, 38], 0.6);
+  // heat
   for (let i = 0; i < 3; i++) {
-    const hx = cx + s * (1.45 + i * 0.25), hy = cy - s * 0.3 + i * s * 0.35;
-    strokePoly(p, [[hx - s * 0.18, hy], [hx, hy - s * 0.28], [hx + s * 0.18, hy]], 1.8, RED, 0.9);
+    const hx = cx + s * (1.5 + i * 0.25), hy = cy - s * 0.2 + i * s * 0.3;
+    strokePoly(p, [[hx - s * 0.16, hy], [hx, hy - s * 0.26], [hx + s * 0.16, hy]], 1.6, RED, 0.9);
   }
-  drawText(p, '?', x + w * 0.12, y + h * 0.34, { face: 'serifBold', size: h * 0.24, color: RED, alpha: 0.9 });
-  drawText(p, '?', x + w * 0.86, y + h * 0.28, { face: 'serifBold', size: h * 0.17, color: RED, alpha: 0.6 });
-  // hearing table line
-  p.fill(x + w * 0.05, y + h * 0.93, w * 0.9, 2, [36, 32, 28], 0.5);
+  drawText(p, '?', x + w * 0.10, y + h * 0.30, { face: 'serifBold', size: h * 0.20, color: RED, alpha: 0.85 });
+  drawText(p, '?', x + w * 0.86, y + h * 0.24, { face: 'serifBold', size: h * 0.14, color: RED, alpha: 0.6 });
 }
 
 // ---------------------------------------------------------------------------
@@ -896,7 +909,7 @@ function main() {
   const p = new Page();
   if (process.env.SCENE) {
     p.fill(0, 0, W, H, [250, 246, 238]);
-    scene(p, process.env.SCENE, 40, 60, 600, 420);
+    scene(p, process.env.SCENE, 40, 60, Number(process.env.SW||600), Number(process.env.SH||420));
     const out = encodePNG(p);
     fs.writeFileSync('/tmp/scene.png', out);
     console.log('scene', process.env.SCENE, out.length);
